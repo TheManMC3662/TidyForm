@@ -1,0 +1,541 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TIDYFORM | Thoughtful Spaces</title>
+<style>
+:root {
+  --sage:#a9b9a2;
+  --dark:#29372e;
+  --cream:#f7f7f2;
+  --muted:#737d73;
+  --white:#fff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  color:var(--dark);
+  background:var(--cream);
+}
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 6%;
+  background:white;
+  position:sticky;
+  top:0;
+  z-index:5;
+  border-bottom:1px solid #e9ece6;
+}
+.logo{
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:4px;
+}
+nav{display:flex;align-items:center;gap:22px}
+nav a{text-decoration:none;color:var(--dark);font-size:14px}
+button{
+  background:var(--dark);
+  color:white;
+  border:0;
+  border-radius:6px;
+  padding:12px 17px;
+  cursor:pointer;
+}
+button:hover{opacity:.85}
+.hero{
+  min-height:390px;
+  padding:70px 8%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  background:linear-gradient(110deg,#e3eae0,#f0f1e9);
+}
+.hero h1{
+  font-size:clamp(40px,6vw,68px);
+  max-width:650px;
+  line-height:1.05;
+  margin:0 0 15px;
+}
+.hero p{color:#667367;font-size:17px}
+.hero button{margin-top:15px;width:max-content}
+section{padding:55px 6%}
+.section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:15px;
+  margin-bottom:25px;
+}
+.section-head h2{margin:0 0 7px;font-size:29px}
+.section-head p{margin:0;color:var(--muted)}
+.controls{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:25px;
+}
+.controls input,.controls select{
+  padding:12px;
+  border:1px solid #dce2d9;
+  border-radius:6px;
+  background:white;
+}
+.controls input{flex:1;min-width:180px}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(225px,1fr));
+  gap:23px;
+}
+.product{
+  background:white;
+  border-radius:10px;
+  overflow:hidden;
+  border:1px solid #e9ece6;
+  transition:transform .2s;
+}
+.product:hover{transform:translateY(-4px)}
+.product img{
+  width:100%;
+  height:230px;
+  object-fit:cover;
+  background:#e8ebe5;
+}
+.info{padding:17px}
+.category{
+  color:#83917f;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+.info h3{margin:9px 0;font-size:17px}
+.info p{
+  color:#788078;
+  font-size:13px;
+  line-height:1.5;
+  min-height:39px;
+}
+.price{font-size:17px;font-weight:bold;margin:13px 0}
+.info button{width:100%}
+footer{
+  text-align:center;
+  padding:35px;
+  background:#e6ebe2;
+  color:#657064;
+}
+.overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#0008;
+  z-index:10;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+.panel{
+  background:white;
+  border-radius:12px;
+  padding:25px;
+  width:min(480px,100%);
+  max-height:85vh;
+  overflow:auto;
+}
+.panel h2{margin-top:0}
+.close{
+  float:right;
+  background:#e9eee7;
+  color:var(--dark);
+}
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:center;
+  padding:13px 0;
+  border-bottom:1px solid #eee;
+}
+.cart-item button{padding:8px 10px;background:#e9eee7;color:var(--dark)}
+.total{font-size:20px;font-weight:bold;margin:20px 0}
+input.checkout-input{
+  width:100%;
+  padding:12px;
+  border:1px solid #ddd;
+  border-radius:5px;
+  margin:8px 0 15px;
+}
+.note{font-size:12px;color:#858585;line-height:1.5}
+.empty{text-align:center;padding:25px;color:#777}
+@media(max-width:600px){
+  header{padding:15px}
+  .logo{font-size:19px}
+  nav{gap:10px}
+  nav a{font-size:12px}
+  nav button{padding:10px}
+  section{padding:40px 5%}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">TIDYFORM</div>
+  <nav>
+    <a href="#shop">Shop</a>
+    <a href="#about">About</a>
+    <button onclick="openCart()">Cart (<span id="cart-count">0</span>)</button>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Make room for better days.</h1>
+  <p>Thoughtful accessories for calmer, more organized spaces.</p>
+  <button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">
+    Explore the collection
+  </button>
+</div>
+
+<section id="shop">
+  <div class="section-head">
+    <div>
+      <h2>Shop the collection</h2>
+      <p>Simple pieces. Better spaces.</p>
+    </div>
+    <strong id="product-count">12 products</strong>
+  </div>
+
+  <div class="controls">
+    <input id="search" placeholder="Search products..." oninput="renderProducts()">
+    <select id="category" onchange="renderProducts()">
+      <option value="All">All categories</option>
+      <option value="Desk Accessories">Desk Accessories</option>
+      <option value="Storage">Storage</option>
+      <option value="Decor">Decor</option>
+      <option value="Lighting">Lighting</option>
+    </select>
+    <select id="sort" onchange="renderProducts()">
+      <option value="featured">Featured</option>
+      <option value="low">Price: low to high</option>
+      <option value="high">Price: high to low</option>
+      <option value="az">Name: A to Z</option>
+    </select>
+  </div>
+
+  <div class="grid" id="product-grid"></div>
+</section>
+
+<section id="about">
+  <h2>Designed for everyday living.</h2>
+  <p>
+    TIDYFORM is about making everyday spaces feel more organized,
+    comfortable, and inspiring. Discover thoughtful pieces for your desk
+    and home.
+  </p>
+</section>
+
+<footer>
+  <strong>TIDYFORM</strong>
+  <p>Thoughtful spaces start here.</p>
+  <small>© 2026 TIDYFORM</small>
+</footer>
+
+<!-- CART -->
+<div class="overlay" id="cart-overlay" onclick="outsideClose(event,'cart-overlay')">
+  <div class="panel">
+    <button class="close" onclick="closePanel('cart-overlay')">Close</button>
+    <h2>Your shopping bag</h2>
+    <div id="cart-items"></div>
+    <div class="total">Subtotal: $<span id="cart-total">0.00</span></div>
+    <button style="width:100%" onclick="openCheckout()">Continue to checkout</button>
+    <p class="note">This is a simulated store checkout. No real payment is taken.</p>
+  </div>
+</div>
+
+<!-- CHECKOUT -->
+<div class="overlay" id="checkout-overlay" onclick="outsideClose(event,'checkout-overlay')">
+  <div class="panel">
+    <button class="close" onclick="closePanel('checkout-overlay')">Close</button>
+    <h2>Checkout</h2>
+    <p>Review your demo order.</p>
+    <div id="checkout-summary"></div>
+    <label>Test name</label>
+    <input class="checkout-input" id="customer-name" placeholder="Demo Customer">
+    <label>Test email</label>
+    <input class="checkout-input" id="customer-email" type="email" placeholder="demo@example.com">
+    <div class="total">Total: $<span id="checkout-total">0.00</span></div>
+    <button style="width:100%" onclick="placeDemoOrder()">Complete demo purchase</button>
+    <p class="note">
+      DEMO ONLY: This does not process a payment, create a real order,
+      collect shipping details, or contact a supplier. Use fictional test
+      details only.
+    </p>
+  </div>
+</div>
+
+<!-- ORDER SUCCESS -->
+<div class="overlay" id="success-overlay">
+  <div class="panel">
+    <h2>Thank you for testing TIDYFORM!</h2>
+    <p>Your demo purchase was successful.</p>
+    <p id="success-details"></p>
+    <button style="width:100%" onclick="finishDemo()">Return to store</button>
+  </div>
+</div>
+
+<script>
+const products = [
+  {
+    id:1,
+    name:"Minimalist Desk Organizer",
+    category:"Desk Accessories",
+    price:29.99,
+    image:"https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800",
+    description:"A modern organizer to keep your everyday desk essentials neat."
+  },
+  {
+    id:2,
+    name:"Sage Green Pen Holder",
+    category:"Desk Accessories",
+    price:14.99,
+    image:"https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800",
+    description:"A simple home for your favorite pens and stationery."
+  },
+  {
+    id:3,
+    name:"Modern Catchall Tray",
+    category:"Storage",
+    price:19.99,
+    image:"https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=800",
+    description:"Keep keys, accessories, and small essentials in one place."
+  },
+  {
+    id:4,
+    name:"Minimalist Desk Lamp",
+    category:"Lighting",
+    price:34.99,
+    image:"https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=800",
+    description:"A clean accent light for your reading and working space."
+  },
+  {
+    id:5,
+    name:"Acrylic Drawer Organizer",
+    category:"Storage",
+    price:18.99,
+    image:"https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800",
+    description:"Make small items easier to organize and find."
+  },
+  {
+    id:6,
+    name:"Ceramic Plant Pot",
+    category:"Decor",
+    price:16.99,
+    image:"https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=800",
+    description:"A subtle decorative touch for your desk or shelf."
+  },
+  {
+    id:7,
+    name:"Wooden Monitor Stand",
+    category:"Desk Accessories",
+    price:39.99,
+    image:"https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=800",
+    description:"Give your workspace a clean and elevated look."
+  },
+  {
+    id:8,
+    name:"Cable Management Box",
+    category:"Storage",
+    price:17.99,
+    image:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800",
+    description:"A tidy solution for everyday cable clutter."
+  },
+  {
+    id:9,
+    name:"Minimalist Wall Clock",
+    category:"Decor",
+    price:24.99,
+    image:"https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?w=800",
+    description:"A timeless decorative detail for your room."
+  },
+  {
+    id:10,
+    name:"Aesthetic Storage Basket",
+    category:"Storage",
+    price:22.99,
+    image:"https://images.unsplash.com/photo-1593085260707-5377ba37f868?w=800",
+    description:"Store everyday essentials while keeping your space looking calm."
+  },
+  {
+    id:11,
+    name:"Adjustable Laptop Stand",
+    category:"Desk Accessories",
+    price:32.99,
+    image:"https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?w=800",
+    description:"A practical stand for a cleaner laptop workspace."
+  },
+  {
+    id:12,
+    name:"Soft Neutral Desk Mat",
+    category:"Desk Accessories",
+    price:21.99,
+    image:"https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800",
+    description:"A simple surface to bring your desk setup together."
+  }
+];
+
+let cart = [];
+
+function money(n) {
+  return Number(n).toFixed(2);
+}
+
+function renderProducts() {
+  const search = document.getElementById("search").value.toLowerCase();
+  const category = document.getElementById("category").value;
+  const sort = document.getElementById("sort").value;
+
+  let list = products.filter(p =>
+    (p.name.toLowerCase().includes(search) ||
+     p.description.toLowerCase().includes(search)) &&
+    (category === "All" || p.category === category)
+  );
+
+  if(sort === "low") list.sort((a,b)=>a.price-b.price);
+  if(sort === "high") list.sort((a,b)=>b.price-a.price);
+  if(sort === "az") list.sort((a,b)=>a.name.localeCompare(b.name));
+
+  document.getElementById("product-count").textContent =
+    list.length + (list.length === 1 ? " product" : " products");
+
+  document.getElementById("product-grid").innerHTML = list.length
+    ? list.map(p => `
+      <article class="product">
+        <img src="${p.image}" alt="${p.name}" loading="lazy"
+          onerror="this.src='https://placehold.co/600x450/e8ebe5/29372e?text=TIDYFORM'">
+        <div class="info">
+          <div class="category">${p.category}</div>
+          <h3>${p.name}</h3>
+          <p>${p.description}</p>
+          <div class="price">$${money(p.price)}</div>
+          <button onclick="addToCart(${p.id})">Add to cart</button>
+        </div>
+      </article>
+    `).join("")
+    : '<div class="empty">No products found. Try another search.</div>';
+}
+
+function addToCart(id) {
+  const product = products.find(p=>p.id===id);
+  const existing = cart.find(p=>p.id===id);
+
+  if(existing) existing.quantity++;
+  else cart.push({...product,quantity:1});
+
+  updateCart();
+}
+
+function removeItem(id) {
+  cart = cart.filter(p=>p.id!==id);
+  updateCart();
+}
+
+function changeQuantity(id,amount) {
+  const item = cart.find(p=>p.id===id);
+  if(!item) return;
+  item.quantity += amount;
+  if(item.quantity <= 0) removeItem(id);
+  else updateCart();
+}
+
+function getTotal() {
+  return cart.reduce((sum,p)=>sum+p.price*p.quantity,0);
+}
+
+function updateCart() {
+  const count = cart.reduce((sum,p)=>sum+p.quantity,0);
+  document.getElementById("cart-count").textContent=count;
+  document.getElementById("cart-total").textContent=money(getTotal());
+  document.getElementById("checkout-total").textContent=money(getTotal());
+
+  document.getElementById("cart-items").innerHTML = cart.length
+    ? cart.map(p=>`
+      <div class="cart-item">
+        <div>
+          <strong>${p.name}</strong><br>
+          $${money(p.price)} each
+          <div>
+            <button onclick="changeQuantity(${p.id},-1)">−</button>
+            ${p.quantity}
+            <button onclick="changeQuantity(${p.id},1)">+</button>
+          </div>
+        </div>
+        <button onclick="removeItem(${p.id})">Remove</button>
+      </div>
+    `).join("")
+    : '<div class="empty">Your shopping bag is empty.</div>';
+
+  document.getElementById("checkout-summary").innerHTML = cart.map(p=>
+    `<p>${p.name} × ${p.quantity} — $${money(p.price*p.quantity)}</p>`
+  ).join("");
+}
+
+function openCart() {
+  updateCart();
+  document.getElementById("cart-overlay").style.display="flex";
+}
+
+function openCheckout() {
+  if(!cart.length) {
+    alert("Your cart is empty!");
+    return;
+  }
+  closePanel("cart-overlay");
+  updateCart();
+  document.getElementById("checkout-overlay").style.display="flex";
+}
+
+function placeDemoOrder() {
+  const name = document.getElementById("customer-name").value.trim();
+  const email = document.getElementById("customer-email").value.trim();
+
+  if(!name || !email || !email.includes("@")) {
+    alert("Please enter a demo name and valid-looking demo email.");
+    return;
+  }
+
+  const total = getTotal();
+  const itemCount = cart.reduce((sum,p)=>sum+p.quantity,0);
+
+  document.getElementById("success-details").textContent =
+    itemCount + " item(s) tested. Demo total: $" + money(total) + ".";
+
+  cart=[];
+  updateCart();
+  document.getElementById("customer-name").value="";
+  document.getElementById("customer-email").value="";
+
+  closePanel("checkout-overlay");
+  document.getElementById("success-overlay").style.display="flex";
+}
+
+function finishDemo() {
+  closePanel("success-overlay");
+}
+
+function closePanel(id) {
+  document.getElementById(id).style.display="none";
+}
+
+function outsideClose(event,id) {
+  if(event.target.id===id) closePanel(id);
+}
+
+renderProducts();
+updateCart();
+</script>
+</body>
+</html>
